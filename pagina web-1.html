@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Transformaciones 2D: Traslación, Rotación, Escalamiento y Sesgado</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9edf2 100%);
+            padding: 2rem 1rem;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(120deg, #1e3c72, #2a5298);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .sub {
+            text-align: center;
+            color: #4a627a;
+            margin-bottom: 2.5rem;
+            font-weight: 500;
+            border-bottom: 2px solid #cbd5e1;
+            display: inline-block;
+            width: auto;
+            margin-left: auto;
+            margin-right: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Grid de tarjetas */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 30px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 25px 35px -12px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            padding: 1rem 1.2rem;
+            background: #ffffffdd;
+            border-bottom: 3px solid;
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .card-header h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .math-symbol {
+            font-family: monospace;
+            font-size: 1.2rem;
+            background: #eef2ff;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+            font-weight: bold;
+        }
+
+        .explanation {
+            padding: 1rem 1.2rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .explanation p {
+            font-size: 0.95rem;
+            line-height: 1.4;
+            margin-bottom: 0.6rem;
+        }
+
+        .explanation .formula {
+            font-family: 'Courier New', monospace;
+            background: #e9ecef;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.2rem;
+            background: #f1f5f9;
+        }
+
+        canvas {
+            background-color: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+            height: auto;
+            cursor: pointer;
+        }
+
+        .controls {
+            padding: 0.8rem 1.2rem 1.2rem 1.2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            align-items: center;
+            justify-content: space-between;
+            background: #ffffffcc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .slider-group {
+            flex: 2;
+            min-width: 120px;
+        }
+
+        .slider-group label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #334155;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            margin-top: 4px;
+            accent-color: #3b82f6;
+        }
+
+        .value-display {
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #e2e8f0;
+            padding: 0.2rem 0.5rem;
+            border-radius: 20px;
+            text-align: center;
+            min-width: 55px;
+        }
+
+        button {
+            background: #1e293b;
+            border: none;
+            color: white;
+            padding: 0.4rem 0.9rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background: #0f172a;
+            transform: scale(0.96);
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #5b6e8c;
+        }
+
+        @media (max-width: 680px) {
+            .grid {
+                gap: 1rem;
+            }
+            .card-header h2 {
+                font-size: 1.4rem;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .slider-group {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>✨ Transformaciones Bidimensionales ✨</h1>
+    <div style="text-align: center;">
+        <div class="sub">Traslación · Rotación · Escalamiento · Sesgado (Shear)</div>
+    </div>
+
+    <div class="grid" id="cardsGrid">
+        <!-- Cada tarjeta será generada dinámicamente con JS para mejor organización, pero también se puede hacer manual, usaré JS para limpieza -->
+    </div>
+    <div class="footer">
+        <p>🔍 Cada lienzo muestra una figura original (gris) y la figura transformada (color). Arrastra los controles para ver el efecto en tiempo real.</p>
+        <p>🧠 Las matrices de transformación se aplican sobre un cuadrado/forma base para ilustrar el efecto geométrico.</p>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Definimos las 4 transformaciones con sus propiedades específicas
+        const transformations = [
+            {
+                id: "traslacion",
+                name: "Traslación",
+                symbol: "↗️",
+                color: "#3b82f6", // azul
+                borderColor: "#3b82f6",
+                desc: "Desplaza la figura en el plano (movimiento horizontal y vertical). Cada punto (x, y) se mueve a (x + dx, y + dy).",
+                formula: "P' = P + T  →  (x+dx, y+dy)",
+                initParams: { tx: 40, ty: 30 },
+                // función que aplica traslación a un punto
+                transformPoint: (x, y, params) => {
+                    return { x: x + params.tx, y: y + params.ty };
+                },
+                // rango de controles
+                controls: [
+                    { name: "dx (desplazamiento X)", key: "tx", min: -70, max: 70, step: 1, default: 40 },
+                    { name: "dy (desplazamiento Y)", key: "ty", min: -70, max: 70, step: 1, default: 30 }
+                ]
+            },
+            {
+                id: "rotacion",
+                name: "Rotación",
+                symbol: "🔄",
+                color: "#10b981", // verde esmeralda
+                borderColor: "#10b981",
+                desc: "Gira la figura alrededor del origen (centro del canvas). Ángulo θ en grados. (x', y') = (x·cosθ - y·sinθ, x·sinθ + y·cosθ)",
+                formula: "R(θ) · [x y]ᵀ",
+                initParams: { angleDeg: 35 },
+                transformPoint: (x, y, params) => {
+                    const rad = params.angleDeg * Math.PI / 180;
+                    const cos = Math.cos(rad);
+                    const sin = Math.sin(rad);
+                    return {
+                        x: x * cos - y * sin,
+                        y: x * sin + y * cos
+                    };
+                },
+                controls: [
+                    { name: "Ángulo (grados)", key: "angleDeg", min: -180, max: 180, step: 1, default: 35 }
+                ]
+            },
+            {
+                id: "escalamiento",
+                name: "Escalamiento",
+                symbol: "🔍",
+                color: "#f59e0b", // ámbar
+                borderColor: "#f59e0b",
+                desc: "Cambia el tamaño de la figura, multiplicando coordenadas por factores sx (horizontal) y sy (vertical).",
+                formula: "S(sx, sy) · (x, y) = (sx·x, sy·y)",
+                initParams: { sx: 1.2, sy: 1.2 },
+                transformPoint: (x, y, params) => {
+                    return { x: x * params.sx, y: y * params.sy };
+                },
+                controls: [
+                    { name: "sx (escala X)", key: "sx", min: 0.2, max: 2.5, step: 0.01, default: 1.2 },
+                    { name: "sy (escala Y)", key: "sy", min: 0.2, max: 2.5, step: 0.01, default: 1.2 }
+                ]
+            },
+            {
+                id: "sesgado",
+                name: "Sesgado (Shear)",
+                symbol: "⬅️➡️",
+                color: "#ef4444", // rojo
+                borderColor: "#ef4444",
+                desc: "Distorsión que inclina la figura. Shear horizontal (shx) desplaza Y proporcional a X, y vertical (shy) desplaza X proporcional a Y.",
+                formula: "x' = x + shx·y ,  y' = y + shy·x",
+                initParams: { shx: 0.7, shy: 0.2 },
+                transformPoint: (x, y, params) => {
+                    // shear: x' = x + shx * y , y' = y + shy * x
+                    return {
+                        x: x + params.shx * y,
+                        y: y + params.shy * x
+                    };
+                },
+                controls: [
+                    { name: "shx (shear X → Y)", key: "shx", min: -1.2, max: 1.2, step: 0.01, default: 0.7 },
+                    { name: "shy (shear Y → X)", key: "shy", min: -1.0, max: 1.0, step: 0.01, default: 0.2 }
+                ]
+            }
+        ];
+
+        // Definimos una figura base: un cuadrado con un círculo interno o simplemente un cuadrado + una cruz?
+        // Para visualización usaremos un polígono que representa un cuadrado + un punto central y una "marca" para ver orientación.
+        // Definimos vertices relativos: centro del canvas será (0,0) para aplicar transformaciones, luego trasladamos al centro del canvas.
+        // Pero cada canvas tiene su propio contexto y centro. Para facilidad y que la transformación se vea claramente,
+        // dibujaremos un cuadrado centrado en (0,0) con ancho 60, alto 60, más una diagonal y un punto central.
+        // Luego aplicamos la transformación a esos puntos y los dibujamos con offset (cx, cy).
+        
+        function buildShapeVertices() {
+            // forma principal: cuadrado de lado 60 (-30 a 30 en X e Y)
+            const halfSize = 30;
+            const square = [
+                { x: -halfSize, y: -halfSize },
+                { x:  halfSize, y: -halfSize },
+                { x:  halfSize, y:  halfSize },
+                { x: -halfSize, y:  halfSize }
+            ];
+            // agregamos una línea diagonal de referencia (de -30,-30 a 30,30) y otra cruz suave
+            const diagonal = [
+                { x: -halfSize, y: -halfSize },
+                { x:  halfSize, y:  halfSize }
+            ];
+            const antiDiagonal = [
+                { x: -halfSize, y:  halfSize },
+                { x:  halfSize, y: -halfSize }
+            ];
+            // círculo pequeño representado por puntos? pero mejor dibujar después, pero lo haremos como puntos extra opcional.
+            // Un punto central (0,0)
+            const center = { x: 0, y: 0 };
+            return { square, diagonal, antiDiagonal, center, halfSize };
+        }
+        
+        // Dibujar la figura original (gris) y la transformada (color)
+        // ctx: contexto, width, height de canvas, transformParams, transformFunction, colorTransform, offsetX, offsetY
+        function drawCanvas(ctx, canvasWidth, canvasHeight, transformParams, transformFn, transformColor, shapeData) {
+            ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+            const centerX = canvasWidth / 2;
+            const centerY = canvasHeight / 2;
+            
+            // 1. Dibujar fondo sutil
+            ctx.save();
+            // 2. Dibujar la figura ORIGINAL (gris claro) con trazo punteado o sólido pero semitransparente
+            drawShape(ctx, shapeData.square, centerX, centerY, (pt) => pt, "#cbd5e1", 2, true, 0.6);
+            drawShapeLines(ctx, shapeData.diagonal, centerX, centerY, (pt) => pt, "#94a3b8", 1.5, true, 0.5);
+            drawShapeLines(ctx, shapeData.antiDiagonal, centerX, centerY, (pt) => pt, "#94a3b8", 1.5, true, 0.5);
+            // punto central original
+            drawPoint(ctx, centerX, centerY, "#64748b", 4);
+            
+            // 3. Dibujar la figura TRANSFORMADA
+            const transformedSquare = shapeData.square.map(p => transformFn(p.x, p.y, transformParams));
+            const transformedDiag = shapeData.diagonal.map(p => transformFn(p.x, p.y, transformParams));
+            const transformedAnti = shapeData.antiDiagonal.map(p => transformFn(p.x, p.y, transformParams));
+            const transformedCenter = transformFn(0, 0, transformParams);
+            
+            drawShape(ctx, transformedSquare, centerX, centerY, (pt) => pt, transformColor, 2.8, false, 1);
+            drawShapeLines(ctx, transformedDiag, centerX, centerY, (pt) => pt, transformColor, 2, false, 0.9);
+            drawShapeLines(ctx, transformedAnti, centerX, centerY, (pt) => pt, transformColor, 2, false, 0.9);
+            drawPoint(ctx, centerX + transformedCenter.x, centerY + transformedCenter.y, transformColor, 5);
+            
+            // Pequeña leyenda adicional: marca de origen transformado
+            ctx.restore();
+            ctx.font = "bold 12px 'Segoe UI'";
+            ctx.fillStyle = "#334155";
+            ctx.shadowBlur = 0;
+            ctx.fillText("Original (gris)", 10, 20);
+            ctx.fillStyle = transformColor;
+            ctx.fillText("Transformada", 10, 40);
+        }
+        
+        // Helper para dibujar polígono cerrado
+        function drawShape(ctx, vertices, offsetX, offsetY, preMap, strokeColor, lineWidth, isDashed, alpha = 1) {
+            if (vertices.length === 0) return;
+            ctx.save();
+            if (isDashed) {
+                ctx.setLineDash([5, 6]);
+            } else {
+                ctx.setLineDash([]);
+            }
+            ctx.lineWidth = lineWidth;
+            ctx.strokeStyle = strokeColor;
+            ctx.fillStyle = `${strokeColor}15`;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            const first = preMap(vertices[0]);
+            ctx.moveTo(offsetX + first.x, offsetY + first.y);
+            for (let i = 1; i < vertices.length; i++) {
+                const pt = preMap(vertices[i]);
+                ctx.lineTo(offsetX + pt.x, offsetY + pt.y);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+        
+        function drawShapeLines(ctx, vertices, offsetX, offsetY, preMap, strokeColor, lineWidth, isDashed, alpha = 1) {
+            if (vertices.length < 2) return;
+            ctx.save();
+            if (isDashed) ctx.setLineDash([5, 6]);
+            else ctx.setLineDash([]);
+            ctx.lineWidth = lineWidth;
+            ctx.strokeStyle = strokeColor;
+            ctx.globalAlpha = alpha;
+            ctx.beginPath();
+            const first = preMap(vertices[0]);
+            ctx.moveTo(offsetX + first.x, offsetY + first.y);
+            for (let i = 1; i < vertices.length; i++) {
+                const pt = preMap(vertices[i]);
+                ctx.lineTo(offsetX + pt.x, offsetY + pt.y);
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+        
+        function drawPoint(ctx, x, y, color, radius) {
+            ctx.save();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.fillStyle = "white";
+            ctx.beginPath();
+            ctx.arc(x, y, radius * 0.4, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.restore();
+        }
+        
+        // Crear tarjetas dinámicamente
+        const container = document.getElementById("cardsGrid");
+        const shapeData = buildShapeVertices();
+        
+        transformations.forEach((trans, idx) => {
+            const card = document.createElement("div");
+            card.className = "card";
+            card.style.borderTop = `4px solid ${trans.borderColor}`;
+            
+            // header
+            const header = document.createElement("div");
+            header.className = "card-header";
+            header.style.borderBottomColor = trans.borderColor;
+            header.innerHTML = `
+                <h2>${trans.name}</h2>
+                <span class="math-symbol">${trans.symbol}</span>
+            `;
+            
+            // explanation
+            const expl = document.createElement("div");
+            expl.className = "explanation";
+            expl.innerHTML = `
+                <p>${trans.desc}</p>
+                <p><span class="formula">${trans.formula}</span></p>
+            `;
+            
+            // canvas container
+            const canvasContainer = document.createElement("div");
+            canvasContainer.className = "canvas-container";
+            const canvas = document.createElement("canvas");
+            const canvasSize = 280; // ancho y alto
+            canvas.width = canvasSize;
+            canvas.height = canvasSize;
+            canvas.style.width = "100%";
+            canvas.style.height = "auto";
+            canvas.style.aspectRatio = "1/1";
+            canvasContainer.appendChild(canvas);
+            
+            // controls div
+            const controlsDiv = document.createElement("div");
+            controlsDiv.className = "controls";
+            
+            // almacenar parámetros actuales
+            const params = { ...trans.initParams };
+            // crear sliders
+            const sliders = [];
+            trans.controls.forEach(ctrl => {
+                const group = document.createElement("div");
+                group.className = "slider-group";
+                const label = document.createElement("label");
+                label.textContent = ctrl.name;
+                const input = document.createElement("input");
+                input.type = "range";
+                input.min = ctrl.min;
+                input.max = ctrl.max;
+                input.step = ctrl.step;
+                input.value = params[ctrl.key];
+                const valueSpan = document.createElement("span");
+                valueSpan.className = "value-display";
+                valueSpan.textContent = params[ctrl.key];
+                
+                input.addEventListener("input", (e) => {
+                    const val = ctrl.step < 1 ? parseFloat(e.target.value) : parseInt(e.target.value);
+                    params[ctrl.key] = val;
+                    valueSpan.textContent = val;
+                    redrawCanvas();
+                });
+                group.appendChild(label);
+                group.appendChild(input);
+                group.appendChild(valueSpan);
+                controlsDiv.appendChild(group);
+                sliders.push({ input, valueSpan, ctrl, key: ctrl.key });
+            });
+            
+            // botón reset
+            const resetBtn = document.createElement("button");
+            resetBtn.textContent = "⟳ Restablecer";
+            resetBtn.addEventListener("click", () => {
+                trans.controls.forEach(ctrl => {
+                    params[ctrl.key] = ctrl.default;
+                    // actualizar sliders
+                    const foundSlider = sliders.find(s => s.key === ctrl.key);
+                    if (foundSlider) {
+                        foundSlider.input.value = ctrl.default;
+                        foundSlider.valueSpan.textContent = ctrl.default;
+                    }
+                });
+                redrawCanvas();
+            });
+            controlsDiv.appendChild(resetBtn);
+            
+            card.appendChild(header);
+            card.appendChild(expl);
+            card.appendChild(canvasContainer);
+            card.appendChild(controlsDiv);
+            container.appendChild(card);
+            
+            const ctx = canvas.getContext("2d");
+            
+            function redrawCanvas() {
+                // obtener función transformadora
+                let transformFunc;
+                if (trans.id === "traslacion") {
+                    transformFunc = (x, y, p) => trans.transformPoint(x, y, p);
+                } else if (trans.id === "rotacion") {
+                    transformFunc = (x, y, p) => trans.transformPoint(x, y, p);
+                } else if (trans.id === "escalamiento") {
+                    transformFunc = (x, y, p) => trans.transformPoint(x, y, p);
+                } else {
+                    transformFunc = (x, y, p) => trans.transformPoint(x, y, p);
+                }
+                drawCanvas(ctx, canvas.width, canvas.height, params, 
+                    (px, py) => transformFunc(px, py, params), 
+                    trans.color, shapeData);
+            }
+            
+            // dibujo inicial
+            redrawCanvas();
+            
+            // ajuste adicional para resize (no necesario pero por si se fuerza)
+            window.addEventListener('resize', () => redrawCanvas());
+        });
+        
+        // agregar tooltips y algo más, opcional
+        const style = document.createElement('style');
+        style.textContent = `
+            .card canvas {
+                transition: all 0.05s linear;
+            }
+            .slider-group input {
+                cursor: pointer;
+            }
+        `;
+        document.head.appendChild(style);
+    })();
+</script>
+</body>
+</html>
